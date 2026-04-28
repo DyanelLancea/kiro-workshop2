@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Hand</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <span class="nav-brand">🀄 Mahjong Tiles</span>
+  <div class="nav-links">
+    <a href="index.html">Gallery</a>
+    <a href="hand.html" class="active">My Hand <span id="hand-badge" class="badge">0</span></a>
+  </div>
+</nav>
+
+<main class="container">
+  <h1>My Hand</h1>
+  <p class="subtitle">Manage the tiles you've selected. Max 4 of any single tile.</p>
+
+  <div id="hand-content"></div>
+
+  <div id="toast" class="toast hidden"></div>
+</main>
+
+<script src="data.js"></script>
+<script src="logic.js"></script>
+<script src="ui.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    MahjongApp.initPage();
+    renderHand();
+  });
+
+  function renderHand() {
+    MahjongApp.updateNavBadge();
+    var hand = MahjongApp.getHand();
+    var container = document.getElementById('hand-content');
+
+    if (hand.length === 0) {
+      container.innerHTML =
+        '<div class="empty-hand">' +
+          '<p>Your hand is empty.</p>' +
+          '<a href="index.html" class="btn btn-primary">Browse Tiles</a>' +
+        '</div>';
+      return;
+    }
+
+    var rows = '';
+    hand.forEach(function (item) {
+      var tile = MahjongApp.getTileById(item.tileId);
+      if (!tile) return;
+      rows +=
+        '<tr>' +
+          '<td class="tile-emoji">' + tile.emoji + '</td>' +
+          '<td>' + tile.name + '</td>' +
+          '<td><span class="rarity-badge" style="background:' + MahjongApp.rarityColor[tile.rarity] + '">' + tile.rarity + '</span></td>' +
+          '<td class="points">' + tile.points + ' pts</td>' +
+          '<td>' +
+            '<input type="number" class="qty-input" value="' + item.qty + '" min="1" max="4" ' +
+              'data-id="' + tile.id + '" onchange="changeQty(this)" />' +
+          '</td>' +
+          '<td class="points">' + (tile.points * item.qty) + ' pts</td>' +
+          '<td>' +
+            '<button class="btn btn-danger btn-sm" onclick="discard(' + tile.id + ')">Discard</button>' +
+          '</td>' +
+        '</tr>';
+    });
+
+    var total = MahjongApp.calcTotal();
+    var count = MahjongApp.handCount();
+
+    container.innerHTML =
+      '<table class="tile-table">' +
+        '<thead><tr>' +
+          '<th>Tile</th><th>Name</th><th>Rarity</th>' +
+          '<th>Pts Each</th><th>Qty</th><th>Subtotal</th><th>Action</th>' +
+        '</tr></thead>' +
+        '<tbody>' + rows + '</tbody>' +
+      '</table>' +
+      '<div class="summary-bar">' +
+        '<span>Total tiles in hand: <strong>' + count + '</strong></span>' +
+        '<span class="total-score">Total Score: <strong>' + total + ' pts</strong></span>' +
+      '</div>' +
+      '<div class="action-bar">' +
+        '<button class="btn btn-danger" onclick="clearHand()">Discard All</button>' +
+        '<a href="index.html" class="btn btn-primary">Add More Tiles</a>' +
+      '</div>';
+  }
+
+  function changeQty(input) {
+    var id = parseInt(input.getAttribute('data-id'), 10);
+    var qty = parseInt(input.value, 10);
+    MahjongApp.updateQty(id, qty);
+    renderHand();
+    showToast('Quantity updated.');
+  }
+
+  function discard(id) {
+    var tile = MahjongApp.getTileById(id);
+    MahjongApp.removeFromHand(id);
+    renderHand();
+    showToast((tile ? tile.name : 'Tile') + ' discarded.');
+  }
+
+  function clearHand() {
+    if (!confirm('Discard all tiles from your hand?')) return;
+    MahjongApp.saveHand([]);
+    renderHand();
+    showToast('Hand cleared.');
+  }
+
+  function showToast(msg) {
+    var toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.remove('hidden');
+    setTimeout(function () { toast.classList.add('hidden'); }, 2000);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mahjong Tile Gallery</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <span class="nav-brand">🀄 Mahjong Tiles</span>
+  <div class="nav-links">
+    <a href="index.html" class="active">Gallery</a>
+    <a href="hand.html">My Hand <span id="hand-badge" class="badge">0</span></a>
+  </div>
+</nav>
+
+<main class="container">
+  <h1>Tile Gallery</h1>
+  <p class="subtitle">Browse all 20 tiles. Click <em>View Details</em> to add one to your hand.</p>
+
+  <div class="filter-bar">
+    <label for="suit-filter">Filter by Suit:</label>
+    <select id="suit-filter">
+      <option value="all">All Suits</option>
+      <option value="Dots">Dots</option>
+      <option value="Bamboo">Bamboo</option>
+      <option value="Characters">Characters</option>
+      <option value="Winds">Winds</option>
+      <option value="Dragons">Dragons</option>
+      <option value="Flowers">Flowers</option>
+      <option value="Seasons">Seasons</option>
+    </select>
+  </div>
+
+  <table class="tile-table" id="tile-table">
+    <thead>
+      <tr>
+        <th>Tile</th>
+        <th>Name</th>
+        <th>Suit</th>
+        <th>Rarity</th>
+        <th>Points</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="tile-tbody"></tbody>
+  </table>
+</main>
+
+<script src="data.js"></script>
+<script src="logic.js"></script>
+<script src="ui.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    MahjongApp.initPage();
+    renderTable('all');
+
+    document.getElementById('suit-filter').addEventListener('change', function () {
+      renderTable(this.value);
+    });
+  });
+
+  function renderTable(suit) {
+    var tiles = MahjongApp.getTiles();
+    if (suit !== 'all') {
+      tiles = tiles.filter(function (t) { return t.suit === suit; });
+    }
+    var tbody = document.getElementById('tile-tbody');
+    tbody.innerHTML = '';
+    tiles.forEach(function (tile) {
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td class="tile-emoji">' + tile.emoji + '</td>' +
+        '<td>' + tile.name + '</td>' +
+        '<td>' + tile.suit + '</td>' +
+        '<td><span class="rarity-badge" style="background:' + MahjongApp.rarityColor[tile.rarity] + '">' + tile.rarity + '</span></td>' +
+        '<td class="points">' + tile.points + '</td>' +
+        '<td><a class="btn btn-sm" href="tile.html?id=' + tile.id + '">View Details</a></td>';
+      tbody.appendChild(tr);
+    });
+  }
+</script>
+</body>
+</html>

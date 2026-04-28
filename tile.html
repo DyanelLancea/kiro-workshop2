@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tile Detail</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <span class="nav-brand">🀄 Mahjong Tiles</span>
+  <div class="nav-links">
+    <a href="index.html">Gallery</a>
+    <a href="hand.html">My Hand <span id="hand-badge" class="badge">0</span></a>
+  </div>
+</nav>
+
+<main class="container">
+  <a href="index.html" class="back-link">← Back to Gallery</a>
+
+  <div id="tile-detail" class="detail-card">
+    <p>Loading tile…</p>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+</main>
+
+<script src="data.js"></script>
+<script src="logic.js"></script>
+<script src="ui.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    MahjongApp.initPage();
+
+    var params = new URLSearchParams(window.location.search);
+    var id = parseInt(params.get('id'), 10);
+    var tile = MahjongApp.getTileById(id);
+
+    var container = document.getElementById('tile-detail');
+
+    if (!tile) {
+      container.innerHTML = '<p class="error">Tile not found. <a href="index.html">Go back</a></p>';
+      return;
+    }
+
+    document.title = tile.name + ' — Mahjong';
+
+    container.innerHTML =
+      '<div class="detail-emoji">' + tile.emoji + '</div>' +
+      '<h2>' + tile.name + '</h2>' +
+      '<table class="info-table">' +
+        '<tr><th>Suit</th><td>' + tile.suit + '</td></tr>' +
+        '<tr><th>Rarity</th><td><span class="rarity-badge" style="background:' + MahjongApp.rarityColor[tile.rarity] + '">' + tile.rarity + '</span></td></tr>' +
+        '<tr><th>Point Value</th><td class="points">' + tile.points + ' pts</td></tr>' +
+      '</table>' +
+      '<p class="tile-desc">' + tile.description + '</p>' +
+      '<div class="add-section">' +
+        '<label for="qty-input">Quantity (max 4):</label>' +
+        '<input id="qty-input" type="number" value="1" min="1" max="4" class="qty-input" />' +
+        '<button id="add-btn" class="btn btn-primary">Add to Hand</button>' +
+      '</div>' +
+      '<div class="hand-preview" id="hand-preview"></div>';
+
+    renderHandPreview();
+
+    document.getElementById('add-btn').addEventListener('click', function () {
+      var qty = parseInt(document.getElementById('qty-input').value, 10) || 1;
+      MahjongApp.addToHand(tile.id, qty);
+      MahjongApp.updateNavBadge();
+      renderHandPreview();
+      showToast(qty + 'x ' + tile.name + ' added to your hand!');
+    });
+
+    function renderHandPreview() {
+      var hand = MahjongApp.getHand();
+      var item = hand.find(function (i) { return i.tileId === tile.id; });
+      var preview = document.getElementById('hand-preview');
+      if (item) {
+        preview.innerHTML = '<p>✅ You have <strong>' + item.qty + '</strong> of this tile in your hand. ' +
+          '<a href="hand.html">View Hand →</a></p>';
+      } else {
+        preview.innerHTML = '';
+      }
+    }
+
+    function showToast(msg) {
+      var toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(function () { toast.classList.add('hidden'); }, 2500);
+    }
+  });
+</script>
+</body>
+</html>
